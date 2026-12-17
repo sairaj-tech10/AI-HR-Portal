@@ -1,0 +1,28 @@
+# Local database backups
+hr-portal-backup.sql
+
+# Python
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+# Environment and secrets
+.env
+.env.*
+!.env.example
+# Node
+node_modules/
+dist/
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+# Kubernetes snapshots
+hr-portal-before-helm.yaml
+kubernetes/postgres-secret.yaml
