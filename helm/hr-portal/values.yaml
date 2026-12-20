@@ -163,7 +163,7 @@ affinity: {}
 backend:
   replicas: 1
   image: hr-backend
-  tag: v1
+  tag: v2
 
 frontend:
   replicas: 1
