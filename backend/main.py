@@ -2,10 +2,12 @@
 from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
+from pydantic import BaseModel
+from prometheus_fastapi_instrumentator import Instrumentator
 
 from database import engine, Base, get_db
 from models import Employee
-from pydantic import BaseModel
+
 
 class EmployeeCreate(BaseModel):
     name: str
@@ -13,25 +15,32 @@ class EmployeeCreate(BaseModel):
     role: str
     status: str = "Active"
 
+
 app = FastAPI(
     title="AI HR Portal API",
     description="Employee and HR Management System",
     version="1.0.0"
 )
 
+# Prometheus Metrics
+Instrumentator().instrument(app).expose(app)
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-    "http://localhost:5173",
-    "http://localhost:3000"
-],
+        "http://localhost:5173",
+        "http://localhost:3000"
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
+
 # Create database tables
 Base.metadata.create_all(bind=engine)
+
 
 # Insert demo employees if table is empty
 db = next(get_db())
@@ -48,17 +57,24 @@ try:
 finally:
     db.close()
 
+
 @app.get("/")
 def home():
-    return {"message": "AI HR Portal Backend is Running", "status": "success"}
+    return {
+        "message": "AI HR Portal Backend is Running",
+        "status": "success"
+    }
+
 
 @app.get("/health")
 def health():
     return {"status": "healthy"}
 
+
 @app.get("/employees")
 def employees(db: Session = Depends(get_db)):
     return db.query(Employee).all()
+
 
 @app.post("/employees")
 def add_employee(

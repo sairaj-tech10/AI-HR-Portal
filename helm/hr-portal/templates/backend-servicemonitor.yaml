@@ -1,0 +1,18 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: hr-backend
+  namespace: hr-portal
+  labels:
+    release: monitoring
+spec:
+  namespaceSelector:
+    matchNames:
+      - hr-portal
+  selector:
+    matchLabels:
+      app: hr-backend
+  endpoints:
+    - port: http-metrics
+      path: /metrics
+      interval: 30s

@@ -3,3 +3,5 @@ fastapi
 uvicorn
 sqlalchemy
 psycopg[binary]
+
+prometheus-fastapi-instrumentator==7.1.0
