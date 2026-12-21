@@ -1,47 +1,48 @@
 # AI-Powered HR Portal
 
-A containerized HR management application built using React, FastAPI, and PostgreSQL, deployed on Kubernetes with Helm and Argo CD, with Prometheus and Grafana for monitoring.
+A containerized HR management application built with **React, FastAPI, PostgreSQL, Docker, Kubernetes, Helm, Argo CD, Terraform, Prometheus and Grafana**.
+
+This project demonstrates how an application can be developed, containerized, deployed to Kubernetes, managed using GitOps, and monitored using Prometheus and Grafana.
 
 ## Project Overview
 
-AI HR Portal is a web-based Human Resources management application that allows users to view employee information and interact with a basic HR assistant.
+The AI-Powered HR Portal is a web application for managing employee information and providing basic HR-related assistance.
 
-The project demonstrates application development, containerization, Kubernetes deployment, GitOps-based delivery, CI automation, and observability using open-source tools.
+The project includes:
+- Employee management through a REST API.
+- PostgreSQL database integration.
+- A basic HR chatbot interface.
+- Docker containerization.
+- Kubernetes deployment using Kind.
+- Helm-based application management.
+- GitOps deployment using Argo CD.
+- Infrastructure configuration using Terraform.
+- Application monitoring using Prometheus and Grafana.
+- CI workflow using GitHub Actions.
 
-**Note:** The HR assistant currently uses rule-based responses. It is not connected to a Large Language Model (LLM).
+**Note:** The chatbot currently uses rule-based responses. It is not connected to a real AI/LLM service.
 
 ## Architecture
 
-```text
-              User
-               |
-               v
-        React Frontend
-          (Nginx)
-               |
-               v
-         FastAPI Backend
-               |
-               v
-          PostgreSQL
-               |
-        Kubernetes Cluster
-               |
-       Helm + Argo CD
-               |
-        GitHub Repository
+```mermaid
+flowchart TD
+    U[User] --> F[React Frontend]
+    F --> B[FastAPI Backend]
+    B --> DB[(PostgreSQL)]
 
-Monitoring:
-FastAPI /metrics
-       |
-       v
-ServiceMonitor
-       |
-       v
-Prometheus
-       |
-       v
-Grafana Dashboard
+    B --> M[/Prometheus Metrics]
+    M --> P[Prometheus]
+    P --> G[Grafana]
+
+    GH[GitHub Repository] --> A[Argo CD]
+    A --> K[Kind Kubernetes Cluster]
+
+    T[Terraform] --> K
+    H[Helm Chart] --> K
+
+    K --> F
+    K --> B
+    K --> DB
 ```
 
 ## Technology Stack
@@ -51,10 +52,11 @@ Grafana Dashboard
 | Frontend | React, Vite |
 | Backend | Python, FastAPI |
 | Database | PostgreSQL |
-| Containers | Docker |
+| Containerization | Docker |
 | Orchestration | Kubernetes (Kind) |
 | Package Management | Helm |
 | GitOps | Argo CD |
+| Infrastructure as Code | Terraform |
 | Monitoring | Prometheus |
 | Visualization | Grafana |
 | CI | GitHub Actions |
@@ -62,19 +64,163 @@ Grafana Dashboard
 
 ## Features
 
-- Employee records management and display.
-- FastAPI backend with REST API endpoints.
-- PostgreSQL database integration.
-- Basic rule-based HR chatbot.
-- Dockerized frontend and backend.
+### Application
+- Employee records management.
+- REST API built with FastAPI.
+- PostgreSQL database connectivity.
+- Basic HR chatbot interface.
+- Frontend and backend containerization.
+
+### DevOps Implementation
+- Docker images for frontend and backend.
 - Kubernetes Deployments and Services.
-- Persistent PostgreSQL storage using PVC.
-- Helm-based application deployment.
-- GitOps synchronization using Argo CD.
-- Prometheus metrics exposed through `/metrics`.
-- ServiceMonitor-based Prometheus scraping.
-- Grafana monitoring dashboard.
-- GitHub Actions CI workflow.
+- PostgreSQL persistent storage using PVC.
+- Helm chart for application resources.
+- Argo CD application synchronization from GitHub.
+- Terraform-managed Kubernetes Namespace and ConfigMap.
+- Prometheus metrics exposed by FastAPI.
+- ServiceMonitor integration with Prometheus.
+- Grafana dashboard for application and infrastructure monitoring.
+- GitHub Actions workflow for building application images.
+
+## Monitoring and Observability
+
+Prometheus collects backend metrics through the `/metrics` endpoint.
+
+Monitoring includes:
+- Total HTTP requests.
+- HTTP request rate.
+- Requests by endpoint.
+- Average response time.
+- HTTP status codes.
+- Backend error monitoring.
+- Backend CPU and memory usage.
+- Backend target health.
+- PostgreSQL Pod health.
+
+Grafana is used to visualize these metrics through the **AI HR Portal Monitoring** dashboard.
+
+The project uses an existing local kube-prometheus monitoring stack.
+
+## Kubernetes Deployment
+
+The application is deployed locally on a Kind Kubernetes cluster.
+
+**Namespace:** `hr-portal`
+
+**Services:**
+
+| Service | Port |
+|---|---:|
+| Frontend | 30081 |
+| Backend | 30080 |
+| PostgreSQL | 5432 |
+
+### Access the application
+
+Start frontend port forwarding:
+
+```powershell
+kubectl port-forward svc/hr-frontend -n hr-portal 8082:80
+```
+
+Open:
+
+`http://localhost:8082`
+
+### Backend API
+
+Start backend port forwarding:
+
+```powershell
+kubectl port-forward svc/hr-backend -n hr-portal 8001:8000
+```
+
+API health endpoint:
+
+`http://localhost:8001/health`
+
+Swagger API documentation:
+
+`http://localhost:8001/docs`
+
+## Helm
+
+The application Kubernetes resources are packaged in a Helm chart.
+
+Chart location:
+
+```text
+helm/hr-portal/
+```
+
+Useful commands:
+
+```powershell
+helm lint .\helm\hr-portal
+```
+
+```powershell
+helm list -n hr-portal
+```
+
+## Argo CD – GitOps
+
+Argo CD manages the application deployment using the GitHub repository as the source of truth.
+
+**Repository:** `sairaj-tech10/AI-HR-Portal`
+
+**Branch:** `main`
+
+**Application path:** `helm/hr-portal`
+
+**Target namespace:** `hr-portal`
+
+Application status was verified as `Synced` and `Healthy`.
+
+## Terraform – Infrastructure as Code
+
+Terraform is used to manage local Kubernetes resources.
+
+Implemented resources:
+- Kubernetes Namespace.
+- Kubernetes ConfigMap.
+
+Terraform configuration:
+
+```text
+terraform/main.tf
+```
+
+Useful commands:
+
+```powershell
+terraform -chdir=terraform init
+```
+
+```powershell
+terraform -chdir=terraform validate
+```
+
+```powershell
+terraform -chdir=terraform plan
+```
+
+```powershell
+terraform -chdir=terraform apply
+```
+
+**Scope:** Terraform currently manages resources inside the local Kind cluster. It does not provision AWS infrastructure or create the Kind cluster itself.
+
+## CI Pipeline – GitHub Actions
+
+Workflow location:
+
+```text
+.github/workflows/ci.yml
+```
+
+The workflow builds the backend and frontend Docker images.
 
 ## Repository Structure
 
@@ -85,6 +231,9 @@ AI-HR-Portal/
 │   └── workflows/
 │       └── ci.yml
 │
+├── argocd/
+│   └── application.yaml
+│
 ├── backend/
 │   ├── Dockerfile
 │   ├── main.py
@@ -94,155 +243,49 @@ AI-HR-Portal/
 │
 ├── frontend/
 │   ├── Dockerfile
-│   ├── src/
+│   ├── nginx.conf
 │   ├── package.json
-│   └── nginx.conf
+│   └── src/
 │
-├── database/
-├── kubernetes/
 ├── helm/
 │   └── hr-portal/
 │       ├── Chart.yaml
 │       ├── values.yaml
 │       └── templates/
 │
-├── argocd/
-├── monitoring/
+├── kubernetes/
+│   ├── backend.yaml
+│   ├── frontend.yaml
+│   └── postgres.yaml
+│
 ├── terraform/
-├── docs/
-└── hr-portal-backup.sql
+│   └── main.tf
+│
+└── README.md
 ```
 
-## Local Development
+## Project Environment
 
-### Prerequisites
+| Component | Environment |
+|---|---|
+| Kubernetes | Local Kind cluster |
+| Application namespace | `hr-portal` |
+| Monitoring namespace | `monitoring` |
+| GitOps | Argo CD |
+| Infrastructure management | Terraform |
+| Database | PostgreSQL with persistent volume |
 
-- Docker Desktop
-- Python
-- Node.js and npm
-- PostgreSQL
-- kubectl
-- Kind
-- Helm
-- Git
-
-### Backend
-
-```powershell
-cd backend
-python -m venv venv
-.\venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-uvicorn main:app --reload
-```
-
-Backend API documentation:
-
-`http://localhost:8000/docs`
-
-### Frontend
-
-Open another terminal:
-
-```powershell
-cd frontend
-npm install
-npm run dev
-```
-
-## Kubernetes Deployment
-
-The application is deployed locally using a Kind Kubernetes cluster.
-
-Check cluster:
-
-```powershell
-kubectl get nodes
-```
-
-Check application resources:
-
-```powershell
-kubectl get pods -n hr-portal
-kubectl get svc -n hr-portal
-```
-
-## Helm
-
-The application Kubernetes resources are packaged in a Helm chart.
-
-Validate the chart:
-
-```powershell
-helm lint .\helm\hr-portal
-```
-
-Render Kubernetes manifests:
-
-```powershell
-helm template hr-portal .\helm\hr-portal -n hr-portal
-```
-
-## Argo CD
-
-Argo CD manages application deployment through the GitHub repository.
-
-Application configuration:
-
-`argocd/application.yaml`
-
-The application source path is:
-
-`helm/hr-portal`
-
-## Monitoring and Observability
-
-Prometheus collects backend metrics exposed through:
-
-`/metrics`
-
-The ServiceMonitor discovers the backend service in the `hr-portal` namespace.
-
-Grafana provides visualization of application metrics, including:
-
-- Total HTTP requests
-- HTTP requests by endpoint
-- HTTP request rate
-- Average response time
-- HTTP status codes
-- Backend errors
-- Backend target health
-- Backend CPU usage
-- Backend memory usage
-- PostgreSQL pod readiness
-
-## CI Pipeline
-
-GitHub Actions workflow:
-
-`.github/workflows/ci.yml`
-
-The CI workflow builds the backend and frontend Docker images.
-
-## Project Deployment Environment
-
-- Kubernetes: Local Kind cluster
-- Application namespace: `hr-portal`
-- Monitoring namespace: `monitoring`
-- Frontend service: NodePort `30081`
-- Backend service: NodePort `30080`
-- Backend metrics: `/metrics`
-
-This is a local Kubernetes deployment, not a production AWS deployment.
+This is currently a **local Kubernetes-based DevOps project**, not a production AWS deployment.
 
 ## Future Improvements
 
-- Implement Infrastructure as Code using Terraform.
-- Add automated deployment through GitOps.
-- Add application tests and security scanning.
-- Improve HR chatbot using an actual LLM.
+- Deploy the application on AWS.
+- Implement real AI/LLM integration for the HR chatbot.
 - Add authentication and role-based access control.
-- Create additional monitoring alerts.
+- Add automated application testing.
+- Improve CI/CD with image publishing and automated deployment.
+- Add security and container image scanning.
+- Expand monitoring and alerting.
 
 ## Author
 
@@ -251,3 +294,5 @@ This is a local Kubernetes deployment, not a production AWS deployment.
 MCA Student | Aspiring Cloud & DevOps Engineer
 
 GitHub: https://github.com/sairaj-tech10
+
+Project Repository: https://github.com/sairaj-tech10/AI-HR-Portal
